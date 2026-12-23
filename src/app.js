@@ -146,3 +146,68 @@
   board.addEventListener("pointerleave", () => { target = 0.5; });
   setup();
 })();
+
+;(function(){
+  var calm = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.lane === "simple";
+  var notes = ["An honest split.", "A fabric it has never seen. Close to guessing.", "Looks better. It isn\u2019t."];
+  document.querySelectorAll("[data-split]").forEach(function(btn){ btn.addEventListener("click", function(){
+    var box = btn.closest(".bt"), k = +btn.dataset.split;
+    box.querySelectorAll("[data-split]").forEach(function(x){ x.setAttribute("aria-pressed", x === btn); });
+    box.querySelectorAll(".bt-row").forEach(function(row){ var v = +row.dataset.v.split(",")[k];
+      row.querySelector("b").style.left = v * 100 + "%"; row.querySelector("output").textContent = v.toFixed(2); });
+    box.querySelector(".bt-note").textContent = notes[k];
+  }); });
+  if (!("IntersectionObserver" in window)) return;
+  if (!calm) {
+    // headings: letters drop in like the balls on the board
+    document.querySelectorAll(".scene h2").forEach(function(h){
+      if (h.children.length) return;
+      var text = h.textContent, i = 0; h.setAttribute("aria-label", text); h.textContent = "";
+      text.split(" ").forEach(function(word, w){
+        var box = document.createElement("span"); box.className = "word"; box.setAttribute("aria-hidden", "true");
+        Array.from(word).forEach(function(c){ var s = document.createElement("span"); s.className = "drop"; s.textContent = c; s.style.transitionDelay = (i++ * 35) + "ms"; box.appendChild(s); });
+        if (w) h.appendChild(document.createTextNode(" "));
+        h.appendChild(box);
+      });
+    });
+    // big numbers count up each time they come into view
+    var count = new IntersectionObserver(function(es){ es.forEach(function(e){
+      if (!e.isIntersecting) return;
+      var el = e.target, full = el.dataset.n || (el.dataset.n = el.textContent), m = full.match(/^([\d,.]+)(%?)$/);
+      if (!m) return;
+      var end = parseFloat(m[1].replace(/,/g, "")), dec = (m[1].split(".")[1] || "").length, t0 = performance.now();
+      requestAnimationFrame(function step(t){
+        var k = Math.min(1, (t - t0) / 900);
+        el.textContent = k < 1 ? (end * k).toFixed(dec) + m[2] : full;
+        if (k < 1) requestAnimationFrame(step);
+      });
+    }); });
+    document.querySelectorAll(".stat b").forEach(function(b){ count.observe(b); });
+  }
+  // "Label: text" bullets become a tag followed by the sentence
+  document.querySelectorAll(".lead-item li").forEach(function(li){
+    var m = li.textContent.match(/^([^:]{3,30}): (.*)$/); if (!m) return;
+    var tag = document.createElement("strong"); tag.className = "tag"; tag.textContent = m[1];
+    li.textContent = ""; li.append(tag, " " + m[2].charAt(0).toUpperCase() + m[2].slice(1));
+  });
+  if (!calm) {
+    var io = new IntersectionObserver(function(es){ es.forEach(function(e){
+      e.target.classList.toggle("in", e.isIntersecting);
+      if (!e.isIntersecting) e.target.classList.toggle("above", e.boundingClientRect.top < 0);
+    }); }, { threshold: 0.08 });
+    document.querySelectorAll(".scene .card, .scene .block, .scene .page-head, .scene h2, .bt").forEach(function(el){ el.classList.add("rv"); io.observe(el); });
+  }
+  var spy = new IntersectionObserver(function(es){ es.forEach(function(e){ if (!e.isIntersecting) return;
+    document.querySelectorAll(".nav a").forEach(function(a){ a.classList.toggle("on", a.hash === "#" + e.target.id); });
+  }); }, { rootMargin: "-45% 0px -50% 0px" });
+  document.querySelectorAll(".scene, .hero").forEach(function(s){ spy.observe(s); });
+  document.addEventListener("click", function(ev){
+    var a = ev.target.closest('a[href*="#"]'); if (!a || a.pathname !== location.pathname) return;
+    var t = a.hash && document.getElementById(a.hash.slice(1)); if (!t) return;
+    ev.preventDefault(); history.pushState(null, "", a.hash);
+    t.scrollIntoView({ behavior: calm ? "auto" : "smooth" });
+    if (!calm) { t.classList.remove("arrive"); void t.offsetWidth; t.classList.add("arrive"); }
+  });
+})();
+
+;(function(){var h=document.querySelector('.top');function set(){document.documentElement.style.setProperty('--head',h.offsetHeight+8+'px')}if(h){set();addEventListener('resize',set)}})();

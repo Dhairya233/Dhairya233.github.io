@@ -17,10 +17,9 @@ const esc = (s) =>
 const up = (path) => "../".repeat(path.split("/").filter(Boolean).length);
 
 const NAV = [
-  ["work/", "Work"],
-  ["research/", "Research"],
-  ["about/", "About"],
-  ["resume/", "Resume"],
+  ["#work", "Work"],
+  ["#research", "Research"],
+  ["#about", "About"],
 ];
 
 // ---------------------------------------------------------------- layout
@@ -80,7 +79,7 @@ ${jsonld ? `<script type="application/ld+json">${jsonld}</script>` : ""}
 <body data-root="${r}">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
-  <a class="logo" href="${r}" aria-label="Dhairya Shah, home"><span class="logo-dots" aria-hidden="true"></span>dhairya shah</a>
+  <a class="logo" href="${r}" aria-label="Dhairya Shah, home"><span class="logo-dots" aria-hidden="true"></span>Dhairya Shah</a>
   <nav class="nav" aria-label="Main">${nav}</nav>
   <div class="tools">
     <button type="button" class="chip" id="lane" aria-pressed="false" title="A plain, quick version of this site">Fast lane</button>
@@ -114,9 +113,12 @@ function badge(p) {
   return "";
 }
 
+const STATS = {"gestureos":["630","automated tests"],"fabric-defect":["0.44","false precision gain exposed"],"rag-notes-q-a":["96%","right note came first, small test set"],"life-rpg":["44","attack checks failed before my fix"],"browser-arcade":["26/26","updates leaked a position in v1"],"mern-task-board":["42","tests"],"networking-from-scratch":["25%","packet loss tested"],"operating-system-concepts":["5/5","planted bugs caught"],"security-lab":["5","SQL injection attacks blocked"],"sql-analytics-lab":["5","datasets cross-checked"],"system-design-notes":["15.6%","of keys moved on a 6th server"],"java-bank-ledger":["40,000","random transfers, total unchanged"]};
 function card(p, r) {
+  const s = STATS[p.id];
   return `<article class="card">
-  <a class="card-link" href="${r}work/${esc(p.id)}/">
+  <a class="card-link" href="${p.visibility === "public" && p.repo ? esc(p.repo) : `${r}work/${esc(p.id)}/`}">
+    ${s ? `<p class="stat"><b>${s[0]}</b><span>${s[1]}</span></p>` : ""}
     <h3>${esc(p.name)} ${badge(p)}</h3>
     <p>${esc(p.pitch)}</p>
     <ul class="tags" aria-label="Stack">${(p.stack || []).slice(0, 4).map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
@@ -167,22 +169,28 @@ const section = (h, text) => (text ? `<section class="block"><h2>${h}</h2><p>${e
 
 // ---------------------------------------------------------------- pages
 
+const SCORES = [["Random forest", 0.2349, 0.0414, 0.6789], ["SVM", 0.276, 0.0446, 0.5041], ["Isolation forest", 0.0965, 0.0805, 0.0994], ["One-class SVM", 0.1461, 0.0676, 0.1216]];
+const breakTest = () => `<div class="bt"><h2>Break the test</h2><p>Same data, same models. Change only how the data is split.</p>
+<div class="bt-btns">${["Split by strip", "Whole fabric held out", "Leaky patch split"].map((t, i) => `<button type="button" class="chip" data-split="${i}" aria-pressed="${i === 0}">${t}</button>`).join("")}</div>
+${SCORES.map(([n, ...v]) => `<div class="bt-row" data-v="${v.join(",")}"><span>${n}</span><i><b style="left:${(v[0] * 100).toFixed(2)}%"></b></i><output>${v[0].toFixed(2)}</output></div>`).join("")}
+<p class="bt-note" aria-live="polite">An honest split.</p><p class="small">Patch-level average precision on a 0 to 1 scale, margin patches left out.</p></div>`;
+const inner = (html) => html.split('<main id="main" tabindex="-1">')[1].split("</main>")[0].replaceAll('href="../', 'href="').replaceAll('src="../', 'src="').replaceAll("<h1", "<h2").replaceAll("</h1>", "</h2>");
+
 function homePage(data) {
   const r = "";
   const feat = (data.featured || []).map((id) => byId(data, id)).filter((p) => p && ["public", "private", "archived"].includes(p.visibility));
   const proof = feat.length
-    ? `<section class="proof" aria-labelledby="proof-h"><div class="proof-head"><h2 id="proof-h">Selected work</h2><a href="work/">All work</a></div>
+    ? `<section class="proof" aria-labelledby="proof-h"><div class="proof-head"><h2 id="proof-h">All projects</h2></div>
 <div class="cards">${feat.map((p) => card(p, r)).join("")}</div></section>`
     : "";
-  const body = `<section class="hero">
+  const body = `<section class="hero" id="home">
   <div class="hero-text">
     <p class="eyebrow">Dhairya Shah · ${esc(data.identity.location)}</p>
     <h1>Chance, <em>measured</em> carefully.</h1>
     <p class="lead">${esc(data.identity.headline)}</p>
     <div class="actions">
-      <a class="btn" href="work/">View projects</a>
-      <a class="btn ghost" href="resume/">Resume</a>
-      <a class="btn ghost" href="about/#find-me">About and email</a>
+      <a class="btn" href="#work">View projects</a>
+      <a class="btn ghost" href="#find-me">About and email</a>
     </div>
   </div>
   <div class="board" data-board>
@@ -190,7 +198,9 @@ function homePage(data) {
     <p class="board-note"><span data-board-p>p(right) = 0.50</span> · move over the board to tilt the odds</p>
   </div>
 </section>
-${proof}`;
+<div class="scene" id="work">${proof}${breakTest()}</div>
+<div class="scene" id="research">${inner(researchPage(data))}</div>
+<div class="scene" id="about">${inner(aboutPage(data))}</div>`;
   const person = {
     "@context": "https://schema.org",
     "@type": "Person",
@@ -250,6 +260,7 @@ ${videoBlock(c.video, r)}
 ${section("The problem", c.problem)}
 ${section("What I built", c.built)}
 ${gallery(c.images, r)}
+${p.id === "fabric-defect" ? breakTest() : ""}
 ${section("The decision that mattered", c.decision)}
 ${flow(c.flow, c.flowNote)}
 ${resultBlock}
@@ -313,10 +324,10 @@ function aboutPage(data) {
 <li>Email: <a data-mail data-u="dhairyagshah233" data-d="gmail.com" href="#find-me">dhairyagshah233 [at] gmail [dot] com</a></li>
 <li>LinkedIn: <a href="${esc(id.linkedin)}">linkedin.com/in/dhairyagshah233</a></li>
 <li>GitHub: <a href="${esc(id.github)}">github.com/Dhairya233</a></li></ul></section>
-<section class="block" id="skills"><h2>Skills</h2><p class="small">Grouped by honesty: what I have used in a project, and what I am still learning. Under each skill is the project that used it.</p><div class="tiers">${tiers}</div></section>
+<section class="block" id="skills"><h2>Skills</h2><p class="small">Skills I have used in my projects.</p><div class="tiers">${tiers}</div></section>
 ${leadership}<section class="block" id="certifications"><h2>Certificates and recognition</h2><ul class="plain certs">${certs}</ul>
 <p>These documents are in the Documents folder below.</p></section>
-<section class="block" id="documents"><h2>Documents</h2><p>My resume and certificates, in a view-only folder.</p>
+<section class="block" id="documents"><h2>Documents</h2><p>My certificates, in a view-only folder.</p>
 <p><a class="btn" href="${esc(id.documents)}">Open the Documents folder</a></p></section>`;
   return layout({
     data,
@@ -328,42 +339,9 @@ ${leadership}<section class="block" id="certifications"><h2>Certificates and rec
   });
 }
 
-function resumePage(data) {
-  const pr = visible(data).filter((p) => p.visibility === "public");
-  const projects = pr
-    .map(
-      (p) => `<section class="rproj"><h3>${esc(p.name)} <small>${esc((p.stack || []).slice(0, 4).join(", "))}</small></h3>
-<ul>${(p.bullets || []).slice(0, 3).map((b) => `<li>${esc(b.text)}</li>`).join("")}</ul></section>`
-    )
-    .join("");
-  const rs = data.research;
-  const body = `<section class="page-head"><h1>Resume</h1>
-<a class="thumb" href="../Dhairya_Shah_Resume.pdf" aria-label="Open the resume PDF"><img src="../assets/img/resume-thumb.webp" width="150" height="212" alt="Preview of the black-and-white resume PDF" loading="lazy"></a>
-<div class="actions"><a class="btn" href="../Dhairya_Shah_Resume.pdf" download>Download PDF</a><button type="button" class="btn ghost" id="print">Print this page</button></div></section>
-<article class="resume" aria-label="Resume">
-<header><h2>Dhairya Shah</h2><p>${esc(data.identity.location)} · <a href="../about/#find-me">email on the About page</a></p></header>
-<section><h3 class="rh">Education</h3><p><strong>${esc(data.education.school)}</strong>, class of ${data.education.classOf}<br>${esc(data.education.degree)} (${esc(data.education.year)}), CGPA ${esc(data.education.cgpa)}</p></section>
-<section><h3 class="rh">Projects</h3>${projects}</section>
-<section><h3 class="rh">Research Experience</h3><p><strong>${esc(rs.organisation)}</strong>, ${esc(rs.role)}</p>
-<ul>${data.researchBullets.slice(0, 3).map((b) => `<li>${esc(b.text)}</li>`).join("")}</ul></section>
-${data.leadership?.items?.length ? `<section><h3 class="rh">${esc(data.leadership.title)}</h3>${data.leadership.items.map((it) => `<p><strong>${esc(it.org)}</strong>, ${esc(it.role)} (${esc(it.period)})</p><ul>${it.bullets.map((x) => `<li>${esc(x.text)}</li>`).join("")}</ul>`).join("")}</section>` : ""}
-<section><h3 class="rh">Skills</h3>${data.skills.tiers.map((t) => `<p><strong>${esc(t.tier)}:</strong> ${esc(t.items.map((i) => i.name).join(", "))}</p>`).join("")}</section>
-<section><h3 class="rh">Certificates and Recognition</h3><ul>${data.certifications.map((c) => `<li>${esc(c.kind === "appreciation" && c.title.includes(c.issuer) ? c.title : c.title + ", " + c.issuer)}${c.date ? `, ${esc(c.date)}` : ""}</li>`).join("")}</ul></section>
-</article>`;
-  return layout({
-    data,
-    path: "resume/",
-    title: "Resume",
-    description: "Resume of Dhairya Shah: education, projects, research experience, skills and certifications. Download the PDF.",
-    body,
-    current: "resume/",
-  });
-}
-
-
 function siteIndex(data) {
   const o = {
-    pages: [["Home", ""], ["Work", "work/"], ["Research", "research/"], ["About", "about/"], ["Resume", "resume/"]],
+    pages: [["Home", ""], ["Work", "work/"], ["Research", "research/"], ["About", "about/"]],
     projects: visible(data).map((p) => [p.name, `work/${p.id}/`]),
     mail: (() => { const [u, d] = data.identity.email.split("@"); return { u, d }; })(),
   };
@@ -397,7 +375,7 @@ function notFound(data) {
 }
 
 function sitemap(data) {
-  const urls = ["", "work/", "research/", "about/", "resume/", ...visible(data).map((p) => `work/${p.id}/`)];
+  const urls = ["", "work/", "research/", "about/", ...visible(data).map((p) => `work/${p.id}/`)];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
     .map((u) => `  <url><loc>${SITE}/${u}</loc></url>`)
     .join("\n")}\n</urlset>\n`;
@@ -419,7 +397,6 @@ export function buildSite({ data, outDir }) {
   for (const p of list) write(`work/${p.id}/index.html`, casePage(data, p, list));
   write("research/index.html", researchPage(data));
   write("about/index.html", aboutPage(data));
-  write("resume/index.html", resumePage(data));
   write("404.html", notFound(data));
   write("secret/index.html", secretPage(data));
   write("humans.txt", `/* TEAM */\nName: Dhairya Shah\nSite: ${SITE}/\nLocation: ${data.identity.location}\n\n/* SITE */\nBuilt with: a small Node static generator, plain CSS and JS, no frameworks, no trackers\nFonts: Bricolage Grotesque, JetBrains Mono (SIL OFL)\n`);

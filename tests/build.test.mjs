@@ -13,7 +13,7 @@ const read = (dir, f) => readFileSync(join(dir, f), "utf8");
 test("builds with the real data", () => {
   const dir = out(); const { pages } = buildSite({ data: real, outDir: dir });
   assert.ok(pages >= 11);
-  for (const f of ["index.html", "work/index.html", "research/index.html", "about/index.html", "resume/index.html", "404.html", "sitemap.xml", "robots.txt"]) assert.ok(existsSync(join(dir, f)), f);
+  for (const f of ["index.html", "work/index.html", "research/index.html", "about/index.html", "404.html", "sitemap.xml", "robots.txt"]) assert.ok(existsSync(join(dir, f)), f);
 });
 
 for (const n of [0, 1, 4, 10]) {
@@ -51,7 +51,7 @@ test("videos are click-to-load only (no video element in the HTML)", () => {
 
 test("no phone number, no attribution, email not in plain HTML", () => {
   const dir = out(); buildSite({ data: real, outDir: dir });
-  for (const f of ["index.html", "work/index.html", "about/index.html", "resume/index.html", "research/index.html"]) {
+  for (const f of ["index.html", "work/index.html", "about/index.html", "research/index.html"]) {
     const h = read(dir, f);
     assert.ok(!/\+91|[6-9]\d{4}[ -]?\d{5}/.test(h), `phone-like number in ${f}`);
     assert.ok(!new RegExp(['cl','aude|anthr','opic|generated w','ith'].join(''), 'i').test(h), `attribution in ${f}`);
@@ -78,13 +78,12 @@ test("every image has alt text", () => {
   }
 });
 
-test("Leadership & Design shows on About and the resume page, with the two letters", () => {
+test("Leadership & Design shows on About, with the two letters", () => {
   const dir = out(); buildSite({ data: real, outDir: dir });
-  const about = read(dir, "about/index.html"), resume = read(dir, "resume/index.html");
-  assert.match(about, /id="leadership"/); assert.match(about, /Leadership &amp; Design/);
+  const about = read(dir, "about/index.html");
+  assert.match(about, /id="leadership"/); assert.match(about, /Leadership and Volunteering/);
   assert.match(about, /Letter of Appreciation, SAEINDIA Ahmedabad University Student Section/);
   assert.match(about, /Letter of Appreciation, Foundation Challenge/);
-  assert.match(resume, /Leadership &amp; Design/);
 });
 
 test("no leadership data means no leadership section and no crash", () => {

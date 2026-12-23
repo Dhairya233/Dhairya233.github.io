@@ -19,7 +19,7 @@
   // ---------- Achievements (local only) ----------
   const ACH = {
     palette: "Opened the command palette", work: "Looked at the work", research: "Read the research", about: "Visited About",
-    resume: "Opened the resume", theme: "Changed the theme", lane: "Found the Fast lane", sound: "Turned the sound on",
+    theme: "Changed the theme", lane: "Found the Fast lane", sound: "Turned the sound on",
     darts: "Threw 100 darts", konami: "Entered the Konami code", hire: "Ran sudo hire dhairya", rain: "Made it rain",
   };
   let got = []; try { got = JSON.parse(store.get("ach") || "[]"); } catch (e) { got = []; }
@@ -28,7 +28,7 @@
   const toast = (msg) => { toastEl.textContent = msg; toastEl.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove("on"), 3200); };
   const award = (id) => { if (got.includes(id) || !ACH[id]) return; got.push(id); store.set("ach", JSON.stringify(got)); toast(`Achievement: ${ACH[id]} (${got.length}/${Object.keys(ACH).length})`); };
   const here = location.pathname.replace(/index\.html$/, "");
-  if (/\/work\//.test(here)) award("work"); else if (/\/research\/$/.test(here)) award("research"); else if (/\/about\/$/.test(here)) award("about"); else if (/\/resume\/$/.test(here)) award("resume");
+  if (/\/work\//.test(here)) award("work"); else if (/\/research\/$/.test(here)) award("research"); else if (/\/about\/$/.test(here)) award("about");
   doc.addEventListener("click", (e) => { const t = e.target.closest("#theme,#lane"); if (t) award(t.id); });
 
   // ---------- Scroll reveal and cursor (motion only: transform and opacity) ----------
@@ -201,7 +201,6 @@
   idx.pages.forEach((p) => cmds.push({ t: "Go to " + p[0], k: p[0], run: () => { location.href = base + p[1]; } }));
   idx.projects.forEach((p) => cmds.push({ t: "Project: " + p[0], k: p[0] + " work case study", run: () => { location.href = base + p[1]; } }));
   cmds.push(
-    { t: "Open resume (PDF)", k: "resume cv download", run: () => { location.href = base + "Dhairya_Shah_Resume.pdf"; } },
     { t: "Toggle light / dark theme", k: "theme dark light", run: () => click("theme") },
     { t: "Toggle Fast lane (plain version)", k: "fast simple plain accessible", run: () => click("lane") },
     { t: "Toggle ambient sound", k: "music sound audio", run: toggleSound },

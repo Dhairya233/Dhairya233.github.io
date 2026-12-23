@@ -20,7 +20,8 @@
       "Gujarati"
     ],
     "hobbies": [
-      "Music"
+      "Ultimate Frisbee",
+      "social media handling"
     ]
   },
   "education": {
@@ -85,7 +86,7 @@
       "id": "aws-cf",
       "title": "AWS Academy Cloud Foundations",
       "issuer": "AWS Academy",
-      "date": null,
+      "date": "November 2026",
       "link": null,
       "kind": "certificate"
     },
@@ -93,7 +94,7 @@
       "id": "aws-de",
       "title": "AWS Academy Graduate - Data Engineering",
       "issuer": "AWS Academy",
-      "date": null,
+      "date": "May 2026",
       "link": null,
       "kind": "certificate"
     },
@@ -217,6 +218,122 @@
           "note": "Scripted walkthrough: the real app driven by scripted hand landmarks, with no webcam footage."
         }
       }
+    },
+    {
+      "id": "fabric-defect",
+      "name": "Fabric Defect Anomaly Detection",
+      "visibility": "public",
+      "repo": "https://github.com/Dhairya233/fabric-defect-anomaly-detection",
+      "live": null,
+      "liveLabel": "Results explorer",
+      "stack": [
+        "Python",
+        "scikit-learn",
+        "scikit-image",
+        "NumPy",
+        "pandas",
+        "pytest",
+        "GitHub Actions"
+      ],
+      "pitch": "A leak-aware study of how much your data split changes a fabric-defect detector's results.",
+      "numbers": {
+        "tests": 75,
+        "strips": 245,
+        "leakGapRF": "0.44"
+      },
+      "media": {
+        "video": null,
+        "image": null
+      },
+      "bullets": [
+        {
+          "id": "tex-1",
+          "text": "Built a solo, leak-aware study of classical fabric-defect detection on the public AITEX dataset (245 strips, 7 fabrics): 90 texture features per patch feeding a random forest, an SVM and four anomaly detectors, with a static results explorer.",
+          "evidence": "Textile README, Why I built this, Methods in plain language, Results"
+        },
+        {
+          "id": "tex-2",
+          "text": "Measured the cost of a careless split: a random patch split overstated the random forest's patch-level average precision by 0.44 (95% interval 0.27 to 0.53) against splitting by whole strip, and by 0.64 when a whole fabric was held out; with a fabric held out every method scored close to chance.",
+          "evidence": "README headline finding; results/margin_masked/leakage_gap.csv (patch_ap: 0.4441 [0.2710, 0.5339]; 0.6375 [0.4646, 0.7461])"
+        },
+        {
+          "id": "tex-3",
+          "text": "Resampled whole strips (1,000 bootstrap resamples) for intervals and wrote 75 passing tests, including checks that no strip sits on both sides of a split and that the numbers quoted in the README match the result tables.",
+          "evidence": "README, Evaluation protocol and Tests; pytest run: 75 passed, 1 skipped"
+        }
+      ],
+      "case": {
+        "status": "Solo project, MIT licence",
+        "problem": "Defect detection is a setting where a careless split looks fine: patches cut from one fabric strip overlap each other, so a model can effectively see its test patch's neighbours while it trains. I wanted to measure how much that changes the result.",
+        "built": "A leak-aware study of classical fabric-defect detection on the public AITEX dataset (245 strips, 7 fabrics). Ninety texture features per patch feed a random forest, an SVM and four anomaly detectors, all evaluated three ways, with a static results explorer for browsing the numbers.",
+        "decision": "Split by whole strip, not by patch. I compared a deliberately leaky random-patch split against a split by whole strip and against holding a whole fabric out, and wrote tests that fail if a strip ever sits on both sides of a split (and that the leaky control really does leak). Intervals come from resampling whole strips, because patches of one strip are not independent.",
+        "flow": [
+          "245 strips, 4096 by 256 px",
+          "Patches of 256 px, step 128",
+          "90 texture features per patch",
+          "Three splits: by strip, fabric held out, leaky control",
+          "Bootstrap over strips"
+        ],
+        "flowNote": "The evaluation pipeline. Every patch of a strip stays on the same side of a proper split.",
+        "result": "A random split of patches overstated the random forest's patch-level average precision by 0.44 (95% interval 0.27 to 0.53) compared with splitting by strip, and by 0.64 (0.46 to 0.75) compared with holding a fabric out. At strip level the per-fabric AUROC was overstated by 0.07 and 0.37. Anomaly detectors, which never see defects in training, showed no clear inflation. With a whole fabric held out, every method scored close to chance (strip AUROC 0.47 to 0.60). 75 automated tests pass, including checks that the numbers quoted in the README match the result tables.",
+        "caveats": "One small dataset (245 strips, 105 defective) captured in a lab, and not tested on a factory line. The data has capture artefacts, such as blank margins and brightness differences unrelated to defects, so I report a run with margin patches left out next to the as-is run. No deep pretrained features were tested. Some analysis choices were made after seeing results and are listed in the repository.",
+        "learned": "How you split the data can matter more than which model you pick. A control that is supposed to fail, here the leaky split, is a good test of the evaluation itself. Reporting where the method does not work, which here is an unseen fabric, is part of the result.",
+        "images": [
+          {
+            "file": "fabric-leakage",
+            "w": 1200,
+            "h": 675,
+            "alt": "Results explorer chart of patch-level average precision per method under three splits, with the leaky split far above the others for the random forest and SVM",
+            "caption": "The results explorer. Circle: split by strip. Diamond: whole fabric held out. Square: the leaky patch split."
+          },
+          {
+            "file": "fabric-failures",
+            "w": 1200,
+            "h": 675,
+            "alt": "Failure gallery listing strips the random forest missed, with the true defect marked above the score track",
+            "caption": "Failure gallery: strips the random forest missed. No dataset images are shown."
+          }
+        ]
+      }
+    },
+    {
+      "id": "rag-notes-q-a",
+      "name": "RAG Notes Q&A",
+      "visibility": "public",
+      "pitch": "Ask questions and get answers from your own notes.",
+      "stack": [
+        "Python",
+        "NumPy",
+        "optional LLM API"
+      ],
+      "live": null,
+      "bullets": [
+        {
+          "id": "rag-notes-q-a-0",
+          "text": "Built from scratch: wrote the search engine myself and combined keyword search with vector (number-based) search.",
+          "evidence": "Master Resume"
+        },
+        {
+          "id": "rag-notes-q-a-1",
+          "text": "Shows its sources: every answer points to the note it came from, and unrelated questions are refused.",
+          "evidence": "Master Resume"
+        },
+        {
+          "id": "rag-notes-q-a-2",
+          "text": "Guards against tricks: stops hidden commands inside notes from breaking out of their place.",
+          "evidence": "Master Resume"
+        },
+        {
+          "id": "rag-notes-q-a-3",
+          "text": "Works offline: 43 tests cover 98% of the code.",
+          "evidence": "Master Resume"
+        }
+      ],
+      "case": {
+        "built": "Built from scratch: wrote the search engine myself and combined keyword search with vector (number-based) search. Shows its sources: every answer points to the note it came from, and unrelated questions are refused. Guards against tricks: stops hidden commands inside notes from breaking out of their place. Works offline: 43 tests cover 98% of the code.",
+        "result": "On a small set of 28 questions and 12 notes, the right note came first 96% of the time and was in the top 3 every time."
+      },
+      "repo": "https://github.com/Dhairya233/rag-notes-qa"
     },
     {
       "id": "life-rpg",
@@ -374,81 +491,273 @@
       }
     },
     {
-      "id": "fabric-defect",
-      "name": "Fabric Defect Anomaly Detection",
+      "id": "mern-task-board",
+      "name": "MERN Task Board",
       "visibility": "public",
-      "repo": "https://github.com/Dhairya233/Textile-Defect-ML-Model",
-      "live": "https://dhairya233.github.io/Textile-Defect-ML-Model/",
-      "liveLabel": "Results explorer",
+      "pitch": "A secure to-do list website.",
       "stack": [
-        "Python",
-        "scikit-learn",
-        "scikit-image",
-        "NumPy",
-        "pandas",
-        "pytest",
-        "GitHub Actions"
+        "MongoDB",
+        "Express",
+        "React",
+        "Node.js",
+        "Docker Compose"
       ],
-      "pitch": "A leak-aware study of how much your data split changes a fabric-defect detector's results.",
-      "numbers": {
-        "tests": 75,
-        "strips": 245,
-        "leakGapRF": "0.44"
-      },
-      "media": {
-        "video": null,
-        "image": null
-      },
+      "live": null,
       "bullets": [
         {
-          "id": "tex-1",
-          "text": "Built a solo, leak-aware study of classical fabric-defect detection on the public AITEX dataset (245 strips, 7 fabrics): 90 texture features per patch feeding a random forest, an SVM and four anomaly detectors, with a static results explorer.",
-          "evidence": "Textile README, Why I built this, Methods in plain language, Results"
+          "id": "mern-task-board-0",
+          "text": "Complete product: users sign up, add, search, filter and finish tasks through 7 API routes.",
+          "evidence": "Master Resume"
         },
         {
-          "id": "tex-2",
-          "text": "Measured the cost of a careless split: a random patch split overstated the random forest's patch-level average precision by 0.44 (95% interval 0.27 to 0.53) against splitting by whole strip, and by 0.64 when a whole fabric was held out; with a fabric held out every method scored close to chance.",
-          "evidence": "README headline finding; results/margin_masked/leakage_gap.csv (patch_ap: 0.4441 [0.2710, 0.5339]; 0.6375 [0.4646, 0.7461])"
+          "id": "mern-task-board-1",
+          "text": "Private by design: a user cannot see, change or delete another user's tasks.",
+          "evidence": "Master Resume"
         },
         {
-          "id": "tex-3",
-          "text": "Resampled whole strips (1,000 bootstrap resamples) for intervals and wrote 75 passing tests, including checks that no strip sits on both sides of a split and that the numbers quoted in the README match the result tables.",
-          "evidence": "README, Evaluation protocol and Tests; pytest run: 75 passed, 1 skipped"
+          "id": "mern-task-board-2",
+          "text": "Safer passwords and logins: passwords are scrambled with bcrypt, and logins expire after 2 hours.",
+          "evidence": "Master Resume"
+        },
+        {
+          "id": "mern-task-board-3",
+          "text": "Stops password guessing: limits login attempts to 50 every 15 minutes.",
+          "evidence": "Master Resume"
         }
       ],
       "case": {
-        "status": "Solo project, MIT licence",
-        "problem": "Defect detection is a setting where a careless split looks fine: patches cut from one fabric strip overlap each other, so a model can effectively see its test patch's neighbours while it trains. I wanted to measure how much that changes the result.",
-        "built": "A leak-aware study of classical fabric-defect detection on the public AITEX dataset (245 strips, 7 fabrics). Ninety texture features per patch feed a random forest, an SVM and four anomaly detectors, all evaluated three ways, with a static results explorer for browsing the numbers.",
-        "decision": "Split by whole strip, not by patch. I compared a deliberately leaky random-patch split against a split by whole strip and against holding a whole fabric out, and wrote tests that fail if a strip ever sits on both sides of a split (and that the leaky control really does leak). Intervals come from resampling whole strips, because patches of one strip are not independent.",
-        "flow": [
-          "245 strips, 4096 by 256 px",
-          "Patches of 256 px, step 128",
-          "90 texture features per patch",
-          "Three splits: by strip, fabric held out, leaky control",
-          "Bootstrap over strips"
-        ],
-        "flowNote": "The evaluation pipeline. Every patch of a strip stays on the same side of a proper split.",
-        "result": "A random split of patches overstated the random forest's patch-level average precision by 0.44 (95% interval 0.27 to 0.53) compared with splitting by strip, and by 0.64 (0.46 to 0.75) compared with holding a fabric out. At strip level the per-fabric AUROC was overstated by 0.07 and 0.37. Anomaly detectors, which never see defects in training, showed no clear inflation. With a whole fabric held out, every method scored close to chance (strip AUROC 0.47 to 0.60). 75 automated tests pass, including checks that the numbers quoted in the README match the result tables.",
-        "caveats": "One small dataset (245 strips, 105 defective) captured in a lab, and not tested on a factory line. The data has capture artefacts, such as blank margins and brightness differences unrelated to defects, so I report a run with margin patches left out next to the as-is run. No deep pretrained features were tested. Some analysis choices were made after seeing results and are listed in the repository.",
-        "learned": "How you split the data can matter more than which model you pick. A control that is supposed to fail, here the leaky split, is a good test of the evaluation itself. Reporting where the method does not work, which here is an unseen fabric, is part of the result.",
-        "images": [
-          {
-            "file": "fabric-leakage",
-            "w": 1200,
-            "h": 675,
-            "alt": "Results explorer chart of patch-level average precision per method under three splits, with the leaky split far above the others for the random forest and SVM",
-            "caption": "The results explorer. Circle: split by strip. Diamond: whole fabric held out. Square: the leaky patch split."
-          },
-          {
-            "file": "fabric-failures",
-            "w": 1200,
-            "h": 675,
-            "alt": "Failure gallery listing strips the random forest missed, with the true defect marked above the score track",
-            "caption": "Failure gallery: strips the random forest missed. No dataset images are shown."
-          }
-        ]
-      }
+        "built": "Complete product: users sign up, add, search, filter and finish tasks through 7 API routes. Private by design: a user cannot see, change or delete another user's tasks. Safer passwords and logins: passwords are scrambled with bcrypt, and logins expire after 2 hours. Stops password guessing: limits login attempts to 50 every 15 minutes.",
+        "result": "42 tests (22 server, 15 screen, 5 MongoDB)."
+      },
+      "repo": "https://github.com/Dhairya233/mern-task-board"
+    },
+    {
+      "id": "networking-from-scratch",
+      "name": "Networking from Scratch",
+      "visibility": "public",
+      "pitch": "File transfer and chat.",
+      "stack": [
+        "Python sockets",
+        "no networking libraries"
+      ],
+      "live": null,
+      "bullets": [
+        {
+          "id": "networking-from-scratch-0",
+          "text": "Chat for many users: allows up to 100 clients, and a slow user cannot freeze the others.",
+          "evidence": "Master Resume"
+        },
+        {
+          "id": "networking-from-scratch-1",
+          "text": "Blocks bad input: refuses messages that claim to be larger than 64 KB.",
+          "evidence": "Master Resume"
+        },
+        {
+          "id": "networking-from-scratch-2",
+          "text": "Well tested: 37 tests cover 98% of the code.",
+          "evidence": "Master Resume"
+        }
+      ],
+      "case": {
+        "built": "Chat for many users: allows up to 100 clients, and a slow user cannot freeze the others. Blocks bad input: refuses messages that claim to be larger than 64 KB. Well tested: 37 tests cover 98% of the code.",
+        "result": "Rebuilt reliable delivery on UDP and tested it with 25% lost and 10% damaged packets."
+      },
+      "repo": "https://github.com/Dhairya233/network-protocols-python"
+    },
+    {
+      "id": "operating-system-concepts",
+      "name": "Operating System Concepts",
+      "visibility": "public",
+      "pitch": "Operating System Concepts.",
+      "stack": [
+        "C++17",
+        "Make",
+        "no libraries"
+      ],
+      "live": null,
+      "bullets": [
+        {
+          "id": "operating-system-concepts-0",
+          "text": "Core ideas rebuilt: made 6 CPU scheduling methods, 3 memory page methods and deadlock avoidance (Banker's algorithm).",
+          "evidence": "Master Resume"
+        },
+        {
+          "id": "operating-system-concepts-1",
+          "text": "Massive checking: runs about 520,000 checks in about 1 second.",
+          "evidence": "Master Resume"
+        },
+        {
+          "id": "operating-system-concepts-2",
+          "text": "Compared with brute force: checked the deadlock logic on 3,000 random systems.",
+          "evidence": "Master Resume"
+        },
+        {
+          "id": "operating-system-concepts-3",
+          "text": "Fixed crashes and wrong answers: closed 7 kinds of bad-input problems, including an endless loop.",
+          "evidence": "Master Resume"
+        }
+      ],
+      "case": {
+        "built": "Core ideas rebuilt: made 6 CPU scheduling methods, 3 memory page methods and deadlock avoidance (Banker's algorithm). Massive checking: runs about 520,000 checks in about 1 second. Compared with brute force: checked the deadlock logic on 3,000 random systems. Fixed crashes and wrong answers: closed 7 kinds of bad-input problems, including an endless loop.",
+        "result": "Added 5 bugs on purpose, and the tests caught all 5."
+      },
+      "repo": "https://github.com/Dhairya233/os-concepts-cpp"
+    },
+    {
+      "id": "security-lab",
+      "name": "Security Lab",
+      "visibility": "public",
+      "pitch": "How attacks work and how to stop them.",
+      "stack": [
+        "Python standard library",
+        "SQLite"
+      ],
+      "live": null,
+      "bullets": [
+        {
+          "id": "security-lab-0",
+          "text": "Spots break-ins: reads server logs and finds 3 kinds of password attacks.",
+          "evidence": "Master Resume"
+        },
+        {
+          "id": "security-lab-1",
+          "text": "Fast on big logs: studies 60,000 events in under 1 second.",
+          "evidence": "Master Resume"
+        },
+        {
+          "id": "security-lab-2",
+          "text": "Expensive to crack: stores passwords so each guess needs about 128 MB of memory.",
+          "evidence": "Master Resume"
+        },
+        {
+          "id": "security-lab-3",
+          "text": "Well tested: 57 tests cover 99% of the code.",
+          "evidence": "Master Resume"
+        }
+      ],
+      "case": {
+        "built": "Spots break-ins: reads server logs and finds 3 kinds of password attacks. Fast on big logs: studies 60,000 events in under 1 second. Expensive to crack: stores passwords so each guess needs about 128 MB of memory. Well tested: 57 tests cover 99% of the code.",
+        "result": "5 SQL injection attacks fail against the fixed code."
+      },
+      "repo": "https://github.com/Dhairya233/security-lab-python"
+    },
+    {
+      "id": "sql-analytics-lab",
+      "name": "SQL Analytics Lab",
+      "visibility": "public",
+      "pitch": "Answering business questions with data.",
+      "stack": [
+        "SQL",
+        "SQLite",
+        "Python"
+      ],
+      "live": null,
+      "bullets": [
+        {
+          "id": "sql-analytics-lab-0",
+          "text": "Business questions: wrote 7 queries for sales by month, top customers and best-selling products.",
+          "evidence": "Master Resume"
+        },
+        {
+          "id": "sql-analytics-lab-1",
+          "text": "Realistic data: created an online shop with 40 customers, 36 products and 400 orders.",
+          "evidence": "Master Resume"
+        },
+        {
+          "id": "sql-analytics-lab-2",
+          "text": "Faster lookups: added 4 indexes and checked that answers stay the same.",
+          "evidence": "Master Resume"
+        },
+        {
+          "id": "sql-analytics-lab-3",
+          "text": "Deep testing: 71 tests.",
+          "evidence": "Master Resume"
+        }
+      ],
+      "case": {
+        "built": "Business questions: wrote 7 queries for sales by month, top customers and best-selling products. Realistic data: created an online shop with 40 customers, 36 products and 400 orders. Faster lookups: added 4 indexes and checked that answers stay the same. Deep testing: 71 tests.",
+        "result": "Compared every query with a separate Python answer on 5 datasets."
+      },
+      "repo": "https://github.com/Dhairya233/sql-analytics-lab"
+    },
+    {
+      "id": "system-design-notes",
+      "name": "System Design Notes",
+      "visibility": "public",
+      "pitch": "How large apps are planned.",
+      "stack": [
+        "Python",
+        "caching",
+        "rate limiting",
+        "consistent hashing"
+      ],
+      "live": null,
+      "bullets": [
+        {
+          "id": "system-design-notes-0",
+          "text": "2 full designs: planned a link shortener (estimated 12,000 reads per second at peak) and a chat system.",
+          "evidence": "Master Resume"
+        },
+        {
+          "id": "system-design-notes-1",
+          "text": "Working building blocks: coded a short-link maker, a memory cache, a request limiter and a server ring.",
+          "evidence": "Master Resume"
+        },
+        {
+          "id": "system-design-notes-2",
+          "text": "Fixed my own mistakes: found and fixed 10 bugs, then added a test for each.",
+          "evidence": "Master Resume"
+        },
+        {
+          "id": "system-design-notes-3",
+          "text": "Safe with many users at once: 82 tests cover 99% of the code.",
+          "evidence": "Master Resume"
+        }
+      ],
+      "case": {
+        "built": "2 full designs: planned a link shortener (estimated 12,000 reads per second at peak) and a chat system. Working building blocks: coded a short-link maker, a memory cache, a request limiter and a server ring. Fixed my own mistakes: found and fixed 10 bugs, then added a test for each. Safe with many users at once: 82 tests cover 99% of the code.",
+        "result": "Adding a 6th server moved only 15.6% of keys, compared with 83% with the simple method."
+      },
+      "repo": "https://github.com/Dhairya233/system-design-notes"
+    },
+    {
+      "id": "java-bank-ledger",
+      "name": "Java Bank Ledger",
+      "visibility": "public",
+      "pitch": "A safe mini bank.",
+      "stack": [
+        "Java 17 and 21",
+        "object-oriented programming",
+        "multithreading"
+      ],
+      "live": null,
+      "bullets": [
+        {
+          "id": "java-bank-ledger-0",
+          "text": "No deadlocks: locks accounts in a fixed order so two transfers cannot wait on each other forever.",
+          "evidence": "Master Resume"
+        },
+        {
+          "id": "java-bank-ledger-1",
+          "text": "Exact amounts: stores money as whole cents to avoid rounding errors.",
+          "evidence": "Master Resume"
+        },
+        {
+          "id": "java-bank-ledger-2",
+          "text": "Crash-safe saving: writes a temporary file first so a half-saved file is not left behind.",
+          "evidence": "Master Resume"
+        },
+        {
+          "id": "java-bank-ledger-3",
+          "text": "Checked: 37 checks run without any outside library.",
+          "evidence": "Master Resume"
+        }
+      ],
+      "case": {
+        "built": "No deadlocks: locks accounts in a fixed order so two transfers cannot wait on each other forever. Exact amounts: stores money as whole cents to avoid rounding errors. Crash-safe saving: writes a temporary file first so a half-saved file is not left behind. Checked: 37 checks run without any outside library.",
+        "result": "Ran 40,000 random transfers using 8 threads and 5 accounts, and the total stayed the same."
+      },
+      "repo": "https://github.com/Dhairya233/java-bank-ledger"
     }
   ],
   "researchBullets": [
@@ -476,102 +785,146 @@
   "skills": {
     "tiers": [
       {
-        "tier": "Used in projects",
+        "tier": "Programming languages",
         "items": [
           {
             "name": "Python",
-            "evidence": [
-              "gestureos",
-              "fabric-defect"
-            ]
+            "evidence": []
+          },
+          {
+            "name": "Java",
+            "evidence": []
+          },
+          {
+            "name": "C++17",
+            "evidence": []
           },
           {
             "name": "JavaScript",
-            "evidence": [
-              "browser-arcade"
-            ]
+            "evidence": []
           },
           {
             "name": "TypeScript",
-            "evidence": [
-              "life-rpg"
-            ]
+            "evidence": []
           },
           {
-            "name": "SQL / PostgreSQL",
-            "evidence": [
-              "life-rpg"
-            ]
-          },
-          {
-            "name": "MediaPipe, OpenCV",
-            "evidence": [
-              "gestureos"
-            ]
-          },
-          {
-            "name": "Next.js, Supabase",
-            "evidence": [
-              "life-rpg"
-            ]
-          },
-          {
-            "name": "WebRTC / PeerJS",
-            "evidence": [
-              "browser-arcade"
-            ]
-          },
-          {
-            "name": "pytest, Node test runner",
-            "evidence": [
-              "gestureos",
-              "browser-arcade",
-              "fabric-defect"
-            ]
-          },
-          {
-            "name": "GitHub Actions, Git",
-            "evidence": [
-              "gestureos",
-              "life-rpg",
-              "browser-arcade",
-              "fabric-defect"
-            ]
-          },
-          {
-            "name": "scikit-learn",
-            "evidence": [
-              "gestureos",
-              "fabric-defect"
-            ]
-          },
-          {
-            "name": "NumPy, pandas, scikit-image",
-            "evidence": [
-              "fabric-defect"
-            ]
-          },
-          {
-            "name": "Statistical evaluation (bootstrap intervals, grouped splits)",
-            "evidence": [
-              "fabric-defect"
-            ]
+            "name": "SQL",
+            "evidence": []
           }
         ]
       },
       {
-        "tier": "Learning",
+        "tier": "Web",
         "items": [
           {
-            "name": "Data structures and algorithms",
+            "name": "React",
             "evidence": []
           },
           {
-            "name": "C++",
+            "name": "Next.js",
             "evidence": []
           },
           {
-            "name": "Data engineering",
+            "name": "Node.js",
+            "evidence": []
+          },
+          {
+            "name": "Express",
+            "evidence": []
+          },
+          {
+            "name": "HTML",
+            "evidence": []
+          },
+          {
+            "name": "CSS",
+            "evidence": []
+          },
+          {
+            "name": "Tailwind",
+            "evidence": []
+          },
+          {
+            "name": "REST APIs",
+            "evidence": []
+          },
+          {
+            "name": "WebRTC",
+            "evidence": []
+          }
+        ]
+      },
+      {
+        "tier": "Data and AI",
+        "items": [
+          {
+            "name": "scikit-learn",
+            "evidence": []
+          },
+          {
+            "name": "NumPy",
+            "evidence": []
+          },
+          {
+            "name": "pandas",
+            "evidence": []
+          },
+          {
+            "name": "scikit-image",
+            "evidence": []
+          },
+          {
+            "name": "OpenCV",
+            "evidence": []
+          },
+          {
+            "name": "MediaPipe",
+            "evidence": []
+          },
+          {
+            "name": "search over documents (RAG, BM25)",
+            "evidence": []
+          }
+        ]
+      },
+      {
+        "tier": "Databases",
+        "items": [
+          {
+            "name": "PostgreSQL",
+            "evidence": []
+          },
+          {
+            "name": "Supabase",
+            "evidence": []
+          },
+          {
+            "name": "MongoDB",
+            "evidence": []
+          },
+          {
+            "name": "SQLite",
+            "evidence": []
+          }
+        ]
+      },
+      {
+        "tier": "Security",
+        "items": [
+          {
+            "name": "login tokens (JWT)",
+            "evidence": []
+          },
+          {
+            "name": "password hashing (bcrypt, scrypt)",
+            "evidence": []
+          },
+          {
+            "name": "blocking SQL injection",
+            "evidence": []
+          },
+          {
+            "name": "database access rules",
             "evidence": []
           }
         ]
@@ -636,34 +989,77 @@
   },
   "featured": [
     "gestureos",
+    "fabric-defect",
+    "rag-notes-q-a",
     "life-rpg",
     "browser-arcade",
-    "fabric-defect"
+    "mern-task-board",
+    "networking-from-scratch",
+    "operating-system-concepts",
+    "security-lab",
+    "sql-analytics-lab",
+    "system-design-notes",
+    "java-bank-ledger"
   ],
   "about": {
-    "intro": "I'm a B.Tech Computer Science and Engineering student at Ahmedabad University, in my third year. I like problems where the honest answer takes some measuring: how well does a model really work, where could a system leak, what is the evidence.",
+    "intro": "I'm a B.Tech Computer Science and Engineering student at Ahmedabad University, in my third year. I like problems where the honest answer takes some measuring: how well does a model really work, where could a system leak, what is the evidence. I have built 12 projects with more than 1,200 automated tests and checks across them.",
     "now": "Right now I am strengthening data structures and algorithms and my computer-science fundamentals, working as a research intern at the Institute of Manufacturing and Economy, and looking to do research with a professor.",
     "how": "My habit is to write the test, or the attack, before I trust the thing. Two of my projects started with me finding a flaw in my own work and fixing it.",
-    "outside": "Outside code, I like music."
+    "outside": "Outside code, I enjoy Ultimate Frisbee and handling social media."
   },
   "leadership": {
-    "_note": "Facts from the owner and from the SAEINDIA letter (30 March 2025). Keep claims modest: one event as event head; designs were selected for the section's Instagram page, the owner did not run the account. The Foundation Challenge appears only as a recognition line, because the owner asked for no coursework entries.",
-    "title": "Leadership & Design",
-    "intro": "Outside engineering I organise events and design graphics. I was a Co-ordinating Committee Member of the SAEINDIA Ahmedabad University Student Section for 2024 to 2025.",
+    "title": "Leadership and Volunteering",
+    "intro": "Outside engineering I organise, design, coach and volunteer.",
     "items": [
       {
         "id": "sae",
-        "role": "Co-ordinating Committee Member and graphic designer",
-        "org": "SAEINDIA Ahmedabad University Student Section",
+        "org": "SAEINDIA Student Section, Ahmedabad University",
+        "role": "Co-ordinating Committee Member, Event Coordinator and Graphic Designer",
         "period": "2024 to 2025",
         "bullets": [
           {
+            "id": "sae-0",
+            "text": "Ran events: helped plan and run 4+ technical sessions and workshops with 50+ students each."
+          },
+          {
             "id": "sae-1",
-            "text": "Led one of the section's events as event head, responsible for running it from planning through to the end of the day."
+            "text": "Creative reach: designed 40+ posters, banners and social media graphics."
           },
           {
             "id": "sae-2",
-            "text": "Designed graphics for the section's events and posts. Many of my designs were selected for the SAE Ahmedabad University Instagram page."
+            "text": "Recognised: received a Letter of Appreciation signed by 2 faculty advisors (March 2025)."
+          }
+        ]
+      },
+      {
+        "id": "frisbee",
+        "org": "Frisbee Community",
+        "role": "Ultimate Frisbee Coach",
+        "period": "NAMTECH Institute partnership",
+        "bullets": [
+          {
+            "id": "frisbee-0",
+            "text": "Grew a new sport: partnered with NAMTECH Institute and coached groups of 30+ students in throwing, catching and game rules."
+          }
+        ]
+      },
+      {
+        "id": "volunteer",
+        "org": "Giant's Group West and Set, Ahmedabad",
+        "role": "Volunteer, 45 hours",
+        "period": "May to June 2026",
+        "bullets": [
+          {
+            "id": "volunteer-0",
+            "text": "Teacher: taught math, Gujarati and storytelling to 25+ children at Footpathia evening school."
+          },
+          {
+            "id": "volunteer-1",
+            "text": "Made math fun: used abacus, Sudoku, Nonogram puzzles and drama instead of only memorising."
+          },
+          {
+            "id": "volunteer-2",
+            "text": "Cared for elders: served meals to 30+ residents of Matrugruh old age home and spent time talking with them."
           }
         ]
       }
